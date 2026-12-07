@@ -317,6 +317,17 @@ function home() {
     if (RM) svg.querySelectorAll('animate').forEach(a => a.remove()); };
   const ro = new ResizeObserver(draw); ro.observe(fig); draw();
 }
+function notesHTML(d) {
+  const n = (window.NOTES || {})[d]; if (!n) return '';
+  const figs = n.figs || [], notes = n.notes || [], scen = n.scen || [], mist = n.mist || [], qa = n.qa || [];
+  return `<section class="band sec nsec" id="s-notes"><div class="wrap"><div class="kick"><h2>Notes &amp; diagrams</h2><span>The full chapter notes for today. Read with the student, then revise at home.</span><button type="button" id="printnotes" class="np">Print notes</button></div>
+  ${figs.length ? `<div class="figs">${figs.map((f, i) => `<figure class="fig"><div class="fsvg">${f.svg}</div><figcaption><b>Fig ${d}.${i + 1}</b> ${f.cap}</figcaption></figure>`).join('')}</div>` : ''}
+  <div class="ngrid">${notes.map((x, i) => `<article class="nt"><h3><span>${i + 1}</span>${x.h}</h3>${x.html}</article>`).join('')}</div>
+  ${scen.length ? `<h3 class="nh">Scenarios: what would you do?</h3><p class="lbl">Read the situation aloud. Let the student answer first, then show the answer.</p><div class="scns">${scen.map((x, i) => `<div class="scn"><div class="sq"><b>${i + 1}. ${x.t}</b><p>${x.q}</p></div><div class="sa">${x.a}</div><button type="button">Show answer</button></div>`).join('')}</div>` : ''}
+  ${mist.length ? `<div class="note mist"><b>Common mistakes to avoid</b><ul>${mist.map(m => `<li>${m}</li>`).join('')}</ul></div>` : ''}
+  ${qa.length ? `<h3 class="nh">Board-style questions with model answers</h3><div class="qas">${qa.map(x => `<details class="qa"><summary>${x.q}</summary><div>${x.a}</div></details>`).join('')}</div>` : ''}
+  </div></section>`;
+}
 function lesson(d) {
   const l = L.find(x => x.day === d); if (!l) return home();
   const c = CH.find(x => x.n === l.ch), prev = L.find(x => x.day === d - 1), nxt = L.find(x => x.day === d + 1);
@@ -324,15 +335,18 @@ function lesson(d) {
   const recapQs = prev ? prev.quiz.slice(0, 3) : [{q:'What did you study in Std XI about HTML forms? Name 5 form controls.', fill:['text, radio, checkbox, submit, reset, select, textarea']}, {q:'What does HTML stand for?', fill:['HyperText Markup Language']}, {q:'Which tag inserts an image?', fill:['<img>']}];
   const anims = [].concat(l.anim || []);
   app.innerHTML = `<section class="band lhead" style="--cc:${cc(l.ch)}"><div class="wrap"><div class="crumb"><a href="#">All classes</a><span>›</span><span>Chapter ${l.ch}: ${esc(c.name)}</span></div><h1>Day ${d}: ${esc(l.title)}</h1><p class="goal">${l.goal}</p>
-    <nav class="plan" aria-label="Class plan"><a href="#s-recap" data-s="0">Recap · 5 min</a><a href="#s-learn" data-s="1">Learn · 20 min</a><a href="#s-try" data-s="2">Try it · 20 min</a><a href="#s-quiz" data-s="3">Quiz · 10 min</a><a href="#s-hw" data-s="4">Homework · 5 min</a></nav></div></section>
+    <nav class="plan" aria-label="Class plan"><a href="#s-recap" data-s="0">Recap · 5 min</a><a href="#s-learn" data-s="1">Learn · 20 min</a><a href="#s-notes" class="nl">Notes &amp; diagrams</a><a href="#s-try" data-s="2">Try it · 20 min</a><a href="#s-quiz" data-s="3">Quiz · 10 min</a><a href="#s-hw" data-s="4">Homework · 5 min</a></nav></div></section>
   <section class="band sec" id="s-recap"><div class="wrap"><div class="kick"><h2>Recap</h2><span>${prev ? `from Day ${prev.day}: ${esc(prev.title)}` : 'from Std XI'}. Ask aloud, then reveal.</span></div><div class="recap">${recapQs.map(q => `<div class="rc"><div>${q.q}</div><div class="ans">${ansText(q)}</div><button type="button">Reveal answer</button></div>`).join('')}</div></div></section>
   <section class="band sec" id="s-learn"><div class="wrap"><div class="kick"><h2>Learn</h2><span>Read together, then play the demo.</span></div><div class="learn"><div class="txt">${(() => { const sp = (window.SIMPLE || {})[d]; return sp ? `<div class="simple"><b>In simple words</b><p>${sp.s}</p></div>` : ''; })()}${l.learn}${(() => { const sp = (window.SIMPLE || {})[d]; return sp ? `<div class="note exam"><b>Must remember for the exam</b><ul>${sp.r.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''; })()}</div><div class="demo">${anims.map((a, i) => `<div class="w" data-w="${i}"><h3>${esc(a.title)}</h3>${a.sub ? `<p class="sub">${a.sub}</p>` : ''}</div>`).join('')}</div></div></div></section>
+  ${notesHTML(d)}
   <section class="band sec" id="s-try"><div class="wrap"><div class="kick"><h2>Try it</h2><span>${l.try && l.try.php ? 'PHP runs on a server, so predict first, then check.' : l.try && l.try.oral ? 'Speak the answers.' : 'Change the code and press Run (or Ctrl + Enter).'}</span></div><div class="pg"></div></div></section>
   <section class="band sec" id="s-quiz"><div class="wrap"><div class="kick"><h2>Quiz</h2>${S.score[d] ? `<span>last score ${S.score[d][0]} / ${S.score[d][1]}</span>` : ''}</div><div class="qwrap"></div></div></section>
   <section class="band" id="s-hw"><div class="wrap"><div class="kick"><h2>Homework</h2></div><div class="hw txt">${l.hw}</div>
     <div class="endnav" style="margin-top:26px">${prev ? `<a class="btn" href="#day-${prev.day}">← Day ${prev.day}</a>` : '<span></span>'}<button class="pri" id="mark">${S.done[d] ? '✓ Class done (tap to undo)' : 'Mark this class as done'}</button>${nxt ? `<a class="btn" href="#day-${nxt.day}">Day ${nxt.day} →</a>` : '<a class="btn" href="#">All classes</a>'}</div></div></section>`;
   app.querySelectorAll('.rc button').forEach(b => b.addEventListener('click', () => { const r = b.closest('.rc'); r.classList.toggle('open'); b.textContent = r.classList.contains('open') ? 'Hide answer' : 'Reveal answer'; }));
   anims.forEach((a, i) => { const el = app.querySelector(`[data-w="${i}"]`); try { (W[a.type] || (() => {}))(el, a); } catch(e) { el.innerHTML += '<p class="lbl">This demo could not start in this browser.</p>'; } });
+  app.querySelectorAll('.scn button').forEach(b => b.addEventListener('click', () => { const r = b.closest('.scn'); r.classList.toggle('open'); b.textContent = r.classList.contains('open') ? 'Hide answer' : 'Show answer'; }));
+  const pn = app.querySelector('#printnotes'); if (pn) pn.addEventListener('click', () => { document.body.classList.add('pnotes'); app.querySelectorAll('.qa').forEach(q => q.open = true); print(); document.body.classList.remove('pnotes'); });
   tryIt(app.querySelector('.pg'), l.try);
   quiz(app.querySelector('.qwrap'), l.quiz, d);
   app.querySelector('#mark').addEventListener('click', e => { S.done[d] = !S.done[d]; if (!S.done[d]) delete S.done[d]; save(); e.target.textContent = S.done[d] ? '✓ Class done (tap to undo)' : 'Mark this class as done'; });
@@ -353,7 +367,7 @@ function tick() {
   let acc = 0; cur = -1; SEG.forEach((m, i) => { const s = m * 60, f = Math.max(0, Math.min(1, (el - acc) / s)); segEls[i].style.width = f * 100 + '%'; if (t0 && el >= acc && el < acc + s) cur = i; acc += s; });
   markSeg(); if (left <= 0 && iv) { clearInterval(iv); iv = null; tb.textContent = 'Class over · reset'; }
 }
-function markSeg() { document.querySelectorAll('.plan a').forEach((a, i) => a.classList.toggle('on', i === cur)); }
+function markSeg() { document.querySelectorAll('.plan a[data-s]').forEach(a => a.classList.toggle('on', +a.dataset.s === cur)); }
 tb.addEventListener('click', () => {
   if (t0) { t0 = null; clearInterval(iv); iv = null; tb.textContent = 'Start class'; try { sessionStorage.removeItem('it12clock'); } catch(e) {} tick(); return; }
   t0 = Date.now(); try { sessionStorage.setItem('it12clock', JSON.stringify(t0)); } catch(e) {}

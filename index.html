@@ -243,6 +243,17 @@ footer{padding:24px max(5vw,16px);color:var(--soft);font-size:14px}
 .set{flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;text-align:left}.set b{font-size:17px}.set span{font-size:14px;font-weight:400;color:var(--soft)}.set:disabled{opacity:.5;cursor:not-allowed}
 .chrow{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}.chrow b{text-align:right}
 @media(max-width:600px){.chrow{grid-template-columns:minmax(0,1fr) 3.2em}.chrow .meter{grid-column:1/-1;grid-row:2}}
+
+/* word meanings + folded notes */
+.keys{border:2px solid var(--rule);border-radius:14px;padding:14px 16px;margin:0 0 20px;background:var(--card)}
+.keys>b{display:block;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.keys dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 14px;align-items:baseline}
+.keys dt{font-weight:700}.keys dd{margin:0}
+@media(max-width:560px){.keys dl{grid-template-columns:minmax(0,1fr);gap:2px}.keys dd{margin:0 0 8px}}
+.fold{margin:4px 0 0}
+.fold>summary{cursor:pointer;font:700 18px Overpass,sans-serif;padding:12px 14px;border:2px solid var(--rule);border-radius:12px;background:var(--card)}
+.fold>summary span{font-weight:400;font-size:15px;color:var(--soft)}
+.fold[open]>summary{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -261,6 +272,7 @@ footer{padding:24px max(5vw,16px);color:var(--soft);font-size:14px}
 <script src="lessons-b.js"></script>
 <script src="lessons-c.js"></script>
 <script src="simple.js"></script>
+<script src="keywords.js"></script>
 <script src="notes-a.js"></script>
 <script src="notes-b.js"></script>
 <script src="notes-c.js"></script>
